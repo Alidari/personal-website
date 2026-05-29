@@ -1,0 +1,64 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Experience {
+  id          String   @id @default(uuid())
+  role        String
+  company     String
+  location    String
+  startDate   String
+  endDate     String   @default("Present")
+  description String   @db.Text
+  logoUrl     String?
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model Project {
+  id              String   @id @default(uuid())
+  title           String
+  description     String   @db.Text
+  longDescription String?  @db.Text
+  tags            String[]
+  githubUrl       String?
+  liveUrl         String?
+  imageUrl        String?
+  featured        Boolean  @default(false)
+  order           Int      @default(0)
+  createdAt       DateTime @default(now())
+}
+
+model Skill {
+  id        String  @id @default(uuid())
+  name      String
+  category  String  // e.g., Frontend, Backend, Tools, etc.
+  level     String? // optional skill level
+  icon      String  // lucide icon name or simple identifier
+  order     Int     @default(0)
+}
+
+model Blog {
+  id          String    @id @default(uuid())
+  title       String
+  slug        String    @unique
+  summary     String    @db.Text
+  content     String    @db.Text // MDX formatted content
+  coverImage  String?
+  tags        String[]
+  status      String    @default("Draft") // "Draft" or "Published"
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model AdminUser {
+  id           String   @id @default(uuid())
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}

@@ -30,10 +30,37 @@ function LogoImage({ src, alt }: { src: string; alt: string }) {
   );
 }
 
-export default function WorkSection() {
+interface WorkSectionProps {
+  experiences?: Array<{
+    id: string;
+    role: string;
+    company: string;
+    location: string;
+    startDate: string;
+    endDate: string;
+    description: string;
+    logoUrl?: string | null;
+  }>;
+}
+
+export default function WorkSection({ experiences: dbExperiences }: WorkSectionProps) {
+  const displayWork = dbExperiences && dbExperiences.length > 0
+    ? dbExperiences.map(e => ({
+        company: e.company,
+        href: "#",
+        badges: [],
+        location: e.location,
+        title: e.role,
+        logoUrl: e.logoUrl || "",
+        start: e.startDate,
+        end: e.endDate,
+        description: e.description
+      }))
+    : DATA.work;
+
   return (
     <Accordion type="single" collapsible className="w-full grid gap-6">
-      {DATA.work.map((work) => (
+      {displayWork.map((work) => (
         <AccordionItem
           key={work.company}
           value={work.company}
@@ -76,7 +103,7 @@ export default function WorkSection() {
               </div>
             </div>
           </AccordionTrigger>
-          <AccordionContent className="p-0 ml-13 text-xs sm:text-sm text-muted-foreground">
+          <AccordionContent className="p-0 ml-13 text-xs sm:text-sm text-muted-foreground whitespace-pre-line leading-relaxed">
             {work.description}
           </AccordionContent>
         </AccordionItem>

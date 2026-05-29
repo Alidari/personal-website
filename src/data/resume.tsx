@@ -30,7 +30,7 @@ export const DATA = {
   description:
     "Full-Stack Software Developer | Building web, mobile and backend systems — and nourishing the soul with music.",
   summary:
-    "Hi, I'm Ali. I am a Computer Engineer and Full-Stack Software Developer currently working at Summerhomes in Alanya. I graduated from Bursa Technical University — Computer Science, ranking **4th in my department with a GPA of 3.76/4.00**.\n\nI specialize in building robust, scalable web applications and taking ownership of the infrastructure behind them. From developing corporate Next.js platforms and complex Laravel-based CRM systems to maintaining React Native mobile apps, I bridge the gap between frontend, backend, and server architecture. I actively manage staging and production environments, database systems, and security firewalls using tools like Coolify and Docker.\n\nBeyond standard web development, I have a deep passion for Artificial Intelligence and Machine Learning. I have successfully delivered end-to-end AI solutions, including a **TÜBİTAK-funded Deepfake Detection system**, an NLP-powered WhatsApp Chat Analyzer, and an automated tire text recognition mobile app utilizing YOLO models and Vertex AI.",
+    "Hi, I'm Ali. I am a Computer Engineer and Full-Stack Software Developer currently working at Summerhomes in Alanya. I graduated from Bursa Technical University — Computer Science, ranking **4th in my department with a GPA of 3.76/4.00**.\n\nI specialize in building robust, scalable web applications and taking ownership of the infrastructure behind them. From developing corporate Next.js platforms and scaling complex Laravel-based CRM architectures to maintaining React Native mobile apps, I bridge the gap between frontend, backend, and system infrastructure. I architect, deploy, and scale robust staging and production environments, database systems, and security firewalls using Coolify and Docker to ensure maximum uptime and performance.\n\nBeyond standard web development, I have a deep passion for Artificial Intelligence and Machine Learning. I have successfully delivered end-to-end AI solutions, including a **TÜBİTAK-funded Deepfake Detection system**, an NLP-powered WhatsApp Chat Analyzer, and an automated tire text recognition mobile app utilizing YOLO models and Vertex AI.",
   avatarUrl: "/images/profil.webp",
   skills: [
     { name: "Python", icon: SiPython, color: "#3776AB" },
@@ -56,6 +56,7 @@ export const DATA = {
   ],
   navbar: [
     { href: "/", icon: HomeIcon, label: "Home" },
+    { href: "/blog", icon: NotebookIcon, label: "Blog" },
   ],
   contact: {
     email: "ali2002dari@gmail.com",

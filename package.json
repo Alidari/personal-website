@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
     "lint:fix": "eslint --fix"
@@ -55,6 +55,7 @@
     "@content-collections/next": "^0.2.10",
     "@tailwindcss/typography": "^0.5.19",
     "@types/node": "^25.0.3",
+    "@types/pg": "^8.20.0",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
     "eslint": "^9.39.2",
@@ -63,12 +64,5 @@
     "prisma": "^7.8.0",
     "typescript": "^5.9.3",
     "zod": "^4.3.5"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild",
-      "sharp",
-      "unrs-resolver"
-    ]
   }
 }

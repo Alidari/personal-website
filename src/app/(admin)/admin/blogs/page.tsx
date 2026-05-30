@@ -81,17 +81,52 @@ function BlogsAdmin() {
 
   useEffect(() => {
     loadBlogs();
-    
-    // Check url params for quick action triggers
+  }, []);
+
+  useEffect(() => {
     const triggerNew = searchParams.get("action") === "new";
     const editId = searchParams.get("id");
 
     if (triggerNew) {
-      handleAddNewClick();
+      setIsNew(true);
+      setEditingId(null);
+      setTitle("");
+      setSlug("");
+      setSummary("");
+      setContent("");
+      setCoverImage("");
+      setTagInput("");
+      setTags([]);
+      setStatus("Draft");
+      setPublishedAt("");
+      setError(null);
+      setAiPrompt("");
+      setAiOutputInfo(null);
     } else if (editId) {
-      loadAndEditBlog(editId);
+      const blog = blogs.find((b: any) => b.id === editId);
+      if (blog) {
+        setEditingId(blog.id);
+        setIsNew(false);
+        setTitle(blog.title);
+        setSlug(blog.slug);
+        setSummary(blog.summary);
+        setContent(blog.content);
+        setCoverImage(blog.coverImage || "");
+        setTags(blog.tags);
+        setTagInput("");
+        setStatus(blog.status as "Draft" | "Published");
+        setPublishedAt(blog.publishedAt ? new Date(blog.publishedAt).toISOString().split("T")[0] : "");
+        setError(null);
+        setAiOutputInfo(null);
+      } else {
+        if (blogs.length > 0) {
+          router.push("/admin/blogs");
+        }
+      }
+    } else {
+      resetForm();
     }
-  }, [searchParams]);
+  }, [searchParams, blogs, router]);
 
   const loadBlogs = async () => {
     setLoading(true);
@@ -103,23 +138,6 @@ function BlogsAdmin() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const loadAndEditBlog = async (id: string) => {
-    try {
-      const data = await getBlogs();
-      const blog = data.find((b: any) => b.id === id);
-      if (blog) {
-        handleEdit(blog);
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  const handleAddNewClick = () => {
-    resetForm();
-    setIsNew(true);
   };
 
   const resetForm = () => {
@@ -139,29 +157,15 @@ function BlogsAdmin() {
     setAiOutputInfo(null);
   };
 
-  const handleEdit = (blog: any) => {
-    setEditingId(blog.id);
-    setIsNew(false);
-    setTitle(blog.title);
-    setSlug(blog.slug);
-    setSummary(blog.summary);
-    setContent(blog.content);
-    setCoverImage(blog.coverImage || "");
-    setTags(blog.tags);
-    setTagInput("");
-    setStatus(blog.status as "Draft" | "Published");
-    setPublishedAt(blog.publishedAt ? new Date(blog.publishedAt).toISOString().split("T")[0] : "");
-    setError(null);
-    setAiOutputInfo(null);
-  };
-
   const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to delete this blog post?")) return;
     try {
       const res = await deleteBlog(id);
       if (res.success) {
         setBlogs(blogs.filter(b => b.id !== id));
-        if (editingId === id) resetForm();
+        if (editingId === id) {
+          router.push("/admin/blogs");
+        }
       } else {
         alert(res.error || "Failed to delete blog post.");
       }
@@ -231,7 +235,7 @@ function BlogsAdmin() {
         const res = await updateBlog(editingId, payload);
         if (res.success) {
           loadBlogs();
-          resetForm();
+          router.push("/admin/blogs");
         } else {
           setError(res.error || "Failed to update blog.");
         }
@@ -239,7 +243,7 @@ function BlogsAdmin() {
         const res = await createBlog(payload);
         if (res.success) {
           loadBlogs();
-          resetForm();
+          router.push("/admin/blogs");
         } else {
           setError(res.error || "Failed to create blog.");
         }
@@ -363,7 +367,7 @@ function BlogsAdmin() {
             </h3>
             
             <button
-              onClick={handleAddNewClick}
+              onClick={() => router.push("/admin/blogs?action=new")}
               className="bg-zinc-50 hover:bg-zinc-200 text-zinc-950 text-xs font-bold rounded-xl py-2 px-3.5 shadow flex items-center gap-1.5 cursor-pointer transition-all duration-200"
             >
               <PlusCircle className="size-3.5" />
@@ -425,7 +429,7 @@ function BlogsAdmin() {
 
                   <div className="flex items-center justify-end gap-1.5 border-t border-zinc-900 pt-3">
                     <button
-                      onClick={() => handleEdit(blog)}
+                      onClick={() => router.push(`/admin/blogs?id=${blog.id}`)}
                       className="bg-zinc-900 border border-zinc-800/80 hover:bg-zinc-850 text-zinc-400 hover:text-zinc-100 rounded-lg p-1.5 transition-all duration-200 cursor-pointer shadow-sm"
                       title="Edit Post"
                     >
@@ -447,7 +451,7 @@ function BlogsAdmin() {
             <div className="h-64 border border-dashed border-zinc-900 rounded-2xl bg-zinc-900/10 flex flex-col items-center justify-center text-zinc-500 p-8 text-center shadow-inner">
               <BookOpen className="size-7 text-zinc-700 mb-3" />
               <p className="text-xs font-bold text-zinc-400">No blog posts found</p>
-              <p className="text-[10px] text-zinc-500 mt-1 max-w-xs leading-normal">Click on the "Write New Blog" button above and leverage our AI Assistant to generate complete structured outlines.</p>
+              <p className="text-[10px] text-zinc-500 mt-1 max-w-xs leading-normal">Click on the &quot;Write New Blog&quot; button above and leverage our AI Assistant to generate complete structured outlines.</p>
             </div>
           )}
         </div>
@@ -459,7 +463,7 @@ function BlogsAdmin() {
           <div className="bg-zinc-900/30 backdrop-blur-xl border border-zinc-900 rounded-2xl p-3.5 flex items-center justify-between shrink-0 shadow-sm">
             <div className="flex items-center gap-3">
               <button 
-                onClick={resetForm}
+                onClick={() => router.push("/admin/blogs")}
                 className="p-1.5 hover:bg-zinc-900/60 border border-zinc-900 rounded-xl text-zinc-500 hover:text-zinc-200 transition-all duration-200 cursor-pointer shadow-sm"
               >
                 <X className="size-3.5" />

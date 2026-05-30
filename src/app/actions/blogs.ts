@@ -83,7 +83,9 @@ export async function createBlog(rawData: z.infer<typeof blogSchema>) {
         coverImage: data.coverImage,
         tags: data.tags,
         status: data.status,
-        publishedAt: data.status === "Published" ? (data.publishedAt ? new Date(data.publishedAt) : new Date()) : null,
+        publishedAt: data.status === "Published" 
+          ? (data.publishedAt && data.publishedAt.trim() !== "" ? new Date(data.publishedAt) : new Date()) 
+          : null,
       },
     });
 
@@ -128,7 +130,9 @@ export async function updateBlog(id: string, rawData: z.infer<typeof blogSchema>
         tags: data.tags,
         status: data.status,
         publishedAt: data.status === "Published" 
-          ? (currentBlog.publishedAt ? currentBlog.publishedAt : (data.publishedAt ? new Date(data.publishedAt) : new Date())) 
+          ? (data.publishedAt && data.publishedAt.trim() !== "" 
+              ? new Date(data.publishedAt) 
+              : (currentBlog.publishedAt ? currentBlog.publishedAt : new Date())) 
           : null,
       },
     });

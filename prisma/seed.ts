@@ -90,16 +90,17 @@ function parseMDXFile(filePath: string): ParsedPost {
 }
 
 async function main() {
-  console.log("Checking database state before seeding...");
-
-  // 1. Safe Guard: Check if database is already seeded to prevent production data loss
-  const existingAdmin = await prisma.adminUser.findFirst();
-  if (existingAdmin) {
-    console.log("⚠️ Database is already seeded (AdminUser exists). Skipping seed script to prevent overwriting dynamic production data.");
-    return;
+  try {
+    const existingAdmin = await prisma.adminUser.findFirst();
+    if (existingAdmin) {
+      // Exit silently to prevent seed log spam on subsequent builds
+      return;
+    }
+  } catch (e) {
+    // Table might not exist yet during the first migration, proceed with seeding
   }
 
-  console.log("Seeding database...");
+  console.log("🌱 First-time setup: Seeding database...");
 
   // Clean existing records (only if no admin exists, just in case of stale partial setups)
   await prisma.adminUser.deleteMany({});

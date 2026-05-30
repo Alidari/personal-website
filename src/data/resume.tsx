@@ -24,7 +24,7 @@ import {
 export const DATA = {
   name: "Ali DARI",
   initials: "AD",
-  url: "https://alidari.github.io",
+  url: "https://alidari.dev",
   location: "Alanya, Turkey",
   locationLink: "https://www.google.com/maps/place/alanya",
   description:

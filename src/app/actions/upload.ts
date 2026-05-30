@@ -67,15 +67,15 @@ export async function uploadImage(formData: FormData): Promise<{ success: boolea
     const uuid = crypto.randomUUID();
     const safeFilename = `${uuid}${ext}`;
 
-    // 5. Secure target storage outside source directory but inside public root
-    const uploadDir = path.join(process.cwd(), "public", "uploads");
+    // 5. Secure target storage in a dedicated uploads directory (outside public to support persistence & dynamic serving)
+    const uploadDir = process.env.UPLOAD_DIR || path.join(process.cwd(), "uploads");
     if (!fs.existsSync(uploadDir)) {
       fs.mkdirSync(uploadDir, { recursive: true });
     }
 
     const targetFilePath = path.join(uploadDir, safeFilename);
 
-    // Write file to local public directory
+    // Write file to target storage directory
     fs.writeFileSync(targetFilePath, buffer);
 
     const relativeUrl = `/uploads/${safeFilename}`;

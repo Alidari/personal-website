@@ -9,29 +9,32 @@ import {
   ArrowRight,
   TrendingUp,
   Activity,
-  FileText
+  FileText,
+  Mail
 } from "lucide-react";
 
 export const revalidate = 0; // Disable static rendering for admin dashboard, always load fresh!
 
 export default async function AdminDashboard() {
-  let stats = { blogs: 0, projects: 0, skills: 0, experiences: 0 };
+  let stats = { blogs: 0, projects: 0, skills: 0, experiences: 0, subscribers: 0 };
   let recentBlogs: any[] = [];
   let recentProjects: any[] = [];
 
   try {
-    const [blogsCount, projectsCount, skillsCount, experiencesCount] = await Promise.all([
+    const [blogsCount, projectsCount, skillsCount, experiencesCount, subscribersCount] = await Promise.all([
       prisma.blog.count(),
       prisma.project.count(),
       prisma.skill.count(),
       prisma.experience.count(),
+      prisma.subscriber.count(),
     ]);
 
     stats = {
       blogs: blogsCount,
       projects: projectsCount,
       skills: skillsCount,
-      experiences: experiencesCount
+      experiences: experiencesCount,
+      subscribers: subscribersCount,
     };
 
     recentBlogs = await prisma.blog.findMany({
@@ -52,13 +55,14 @@ export default async function AdminDashboard() {
     { title: "Total Projects", value: stats.projects, icon: FolderGit2, color: "text-blue-400", bg: "bg-blue-500/10", border: "border-zinc-900" },
     { title: "Total Skills", value: stats.skills, icon: Wrench, color: "text-amber-400", bg: "bg-amber-500/10", border: "border-zinc-900" },
     { title: "Experiences", value: stats.experiences, icon: Briefcase, color: "text-rose-400", bg: "bg-rose-500/10", border: "border-zinc-900" },
+    { title: "Subscribers", value: stats.subscribers, icon: Mail, color: "text-cyan-400", bg: "bg-cyan-500/10", border: "border-zinc-900" },
   ];
 
   return (
     <div className="space-y-6 animate-fade-in font-sans select-none">
       
       {/* Overview Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
         {statCards.map((card, idx) => {
           const Icon = card.icon;
           return (

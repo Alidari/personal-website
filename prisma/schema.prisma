@@ -62,3 +62,9 @@ model AdminUser {
   passwordHash String
   createdAt    DateTime @default(now())
 }
+
+model Subscriber {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}

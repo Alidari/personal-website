@@ -14,7 +14,8 @@ import {
   User, 
   Terminal, 
   ShieldAlert,
-  Loader2
+  Loader2,
+  Mail
 } from "lucide-react";
 import { useState } from "react";
 
@@ -33,6 +34,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     { name: "Projects", href: "/admin/projects", icon: FolderGit2 },
     { name: "Experiences", href: "/admin/experiences", icon: Briefcase },
     { name: "Skills", href: "/admin/skills", icon: Wrench },
+    { name: "Subscribers", href: "/admin/subscribers", icon: Mail },
   ];
 
   const handleLogout = async () => {

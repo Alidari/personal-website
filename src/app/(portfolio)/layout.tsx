@@ -1,5 +1,6 @@
 import Navbar from "@/components/navbar";
 import { FlickeringGrid } from "@/components/magicui/flickering-grid";
+import Image from "next/image";
 
 export default function PortfolioLayout({
   children,
@@ -8,6 +9,19 @@ export default function PortfolioLayout({
 }>) {
   return (
     <>
+      {/* Background Fixed Silhouette Logo */}
+      <div className="fixed inset-0 pointer-events-none select-none z-0 flex items-center justify-center overflow-hidden">
+        <div className="relative w-[300px] h-[300px] sm:w-[500px] sm:h-[500px] opacity-[0.04] dark:opacity-[0.02] grayscale blur-[2px] invert dark:invert-0 transition-all duration-300">
+          <Image
+            src="/logo.png"
+            alt="Background Logo Silhouette"
+            fill
+            className="object-contain"
+            priority
+          />
+        </div>
+      </div>
+
       <div className="absolute inset-0 top-0 left-0 right-0 h-[100px] overflow-hidden z-0">
         <FlickeringGrid
           className="h-full w-full"

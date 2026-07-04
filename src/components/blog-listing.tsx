@@ -12,9 +12,11 @@ import {
   X,
   Mail,
   Flame,
-  ArrowRight
+  ArrowRight,
+  Loader2
 } from "lucide-react";
 import BlurFade from "@/components/magicui/blur-fade";
+import { subscribeToNewsletter } from "@/app/actions/subscribers";
 
 interface BlogPost {
   id: string;
@@ -117,15 +119,25 @@ export default function BlogListing({ initialPosts }: BlogListingProps) {
   const startIndex = (currentPage - 1) * PAGE_SIZE;
   const paginatedPosts = listablePosts.slice(startIndex, startIndex + PAGE_SIZE);
 
-  const handleSubscribeSubmit = (e: React.FormEvent) => {
+  const handleSubscribeSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!subscribedEmail) return;
     setSubscribeStatus("loading");
-    setTimeout(() => {
-      setSubscribeStatus("success");
-      setSubscribedEmail("");
-      setTimeout(() => setSubscribeStatus("idle"), 4000);
-    }, 1200);
+    try {
+      const res = await subscribeToNewsletter(subscribedEmail);
+      if (res.success) {
+        setSubscribeStatus("success");
+        setSubscribedEmail("");
+        setTimeout(() => setSubscribeStatus("idle"), 4000);
+      } else {
+        setSubscribeStatus("idle");
+        alert(res.error || "Subscription failed");
+      }
+    } catch (err) {
+      setSubscribeStatus("idle");
+      console.error(err);
+      alert("An unexpected error occurred.");
+    }
   };
 
   return (
@@ -386,7 +398,7 @@ export default function BlogListing({ initialPosts }: BlogListingProps) {
 
               {subscribeStatus === "success" ? (
                 <div className="text-xs text-emerald-500 font-medium font-mono border border-emerald-500/20 bg-emerald-500/5 px-4 py-2.5 rounded-xl text-center w-full sm:w-auto animate-fade-in">
-                  ✓ Check your inbox to verify! Thank you.
+                  ✓ Subscribed! Thank you.
                 </div>
               ) : (
                 <form onSubmit={handleSubscribeSubmit} className="flex gap-2 w-full sm:w-auto max-w-xs shrink-0">
@@ -406,8 +418,14 @@ export default function BlogListing({ initialPosts }: BlogListingProps) {
                     type="submit"
                     className="h-9 px-4 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors shrink-0 flex items-center gap-1 cursor-pointer disabled:opacity-50"
                   >
-                    {subscribeStatus === "loading" ? "..." : "Subscribe"}
-                    <ArrowRight className="size-3" />
+                    {subscribeStatus === "loading" ? (
+                      <Loader2 className="size-3.5 animate-spin" />
+                    ) : (
+                      <>
+                        Subscribe
+                        <ArrowRight className="size-3" />
+                      </>
+                    )}
                   </button>
                 </form>
               )}

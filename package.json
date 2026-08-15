@@ -10,7 +10,8 @@
     "build": "prisma generate && prisma db push && prisma db seed && next build",
     "start": "next start",
     "lint": "eslint",
-    "lint:fix": "eslint --fix"
+    "lint:fix": "eslint --fix",
+    "blog:publish": "tsx scripts/publish-blog.ts"
   },
   "dependencies": {
     "@content-collections/mdx": "^0.2.2",

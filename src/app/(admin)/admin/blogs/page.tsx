@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { 
   getBlogs, 
@@ -31,7 +31,8 @@ import {
   List, 
   Calendar,
   AlertCircle,
-  FileText
+  FileText,
+  FileUp
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -74,6 +75,8 @@ function BlogsAdmin() {
   const [status, setStatus] = useState<"Draft" | "Published">("Draft");
   const [publishedAt, setPublishedAt] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  const mdxFileInputRef = useRef<HTMLInputElement>(null);
 
   // AI states
   const [aiPrompt, setAiPrompt] = useState("");
@@ -183,6 +186,67 @@ function BlogsAdmin() {
 
   const handleRemoveTag = (tagToRemove: string) => {
     setTags(tags.filter(t => t !== tagToRemove));
+  };
+
+  const handleMdxImport = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const text = event.target?.result as string;
+      if (!text) return;
+
+      const frontmatterRegex = /^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/;
+      const match = text.match(frontmatterRegex);
+
+      const fallbackFileName = file.name.replace(/\.(mdx?|markdown|txt)$/i, "");
+
+      if (match) {
+        const yamlBlock = match[1];
+        const bodyContent = match[2];
+
+        const metadata: Record<string, string> = {};
+        yamlBlock.split("\n").forEach((line) => {
+          const colonIndex = line.indexOf(":");
+          if (colonIndex > -1) {
+            const key = line.substring(0, colonIndex).trim().replace(/^['"]|['"]$/g, "");
+            const value = line.substring(colonIndex + 1).trim().replace(/^['"]|['"]$/g, "");
+            metadata[key] = value;
+          }
+        });
+
+        if (metadata.title) setTitle(metadata.title);
+        else setTitle(fallbackFileName);
+
+        if (metadata.slug) setSlug(metadata.slug);
+        else setSlug(fallbackFileName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""));
+
+        if (metadata.summary) setSummary(metadata.summary);
+        if (metadata.image || metadata.coverImage) setCoverImage(metadata.image || metadata.coverImage);
+        if (metadata.tags) {
+          const parsedTags = metadata.tags.split(",").map((t) => t.trim()).filter(Boolean);
+          setTags(parsedTags);
+        }
+        if (metadata.status === "Draft" || metadata.status === "Published") {
+          setStatus(metadata.status as any);
+        }
+        if (metadata.publishedAt) {
+          setPublishedAt(metadata.publishedAt);
+        }
+        setContent(bodyContent.trim());
+      } else {
+        if (!title) setTitle(fallbackFileName);
+        if (!slug) setSlug(fallbackFileName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""));
+        setContent(text.trim());
+      }
+
+      if (!editingId && !isNew) {
+        setIsNew(true);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -356,6 +420,15 @@ function BlogsAdmin() {
 
   return (
     <div className="space-y-5 font-sans animate-fade-in select-none">
+      {/* Hidden MDX File Input */}
+      <input
+        ref={mdxFileInputRef}
+        type="file"
+        accept=".md,.mdx,text/markdown,text/plain"
+        onChange={handleMdxImport}
+        className="hidden"
+      />
+
       {/* Overview/Editor Split Screen */}
       {!editingId && !isNew ? (
         // LIST VIEW
@@ -366,13 +439,23 @@ function BlogsAdmin() {
               Existing Blog Posts ({blogs.length})
             </h3>
             
-            <button
-              onClick={() => router.push("/admin/blogs?action=new")}
-              className="bg-zinc-50 hover:bg-zinc-200 text-zinc-950 text-xs font-bold rounded-xl py-2 px-3.5 shadow flex items-center gap-1.5 cursor-pointer transition-all duration-200"
-            >
-              <PlusCircle className="size-3.5" />
-              Write New Blog
-            </button>
+            <div className="flex items-center gap-2.5">
+              <button
+                onClick={() => mdxFileInputRef.current?.click()}
+                className="border border-zinc-850 hover:border-zinc-700 bg-zinc-900/60 hover:bg-zinc-900 text-zinc-200 text-xs font-bold rounded-xl py-2 px-3.5 shadow-sm flex items-center gap-1.5 cursor-pointer transition-all duration-200"
+              >
+                <FileUp className="size-3.5 text-primary" />
+                Import .mdx File
+              </button>
+
+              <button
+                onClick={() => router.push("/admin/blogs?action=new")}
+                className="bg-zinc-50 hover:bg-zinc-200 text-zinc-950 text-xs font-bold rounded-xl py-2 px-3.5 shadow flex items-center gap-1.5 cursor-pointer transition-all duration-200"
+              >
+                <PlusCircle className="size-3.5" />
+                Write New Blog
+              </button>
+            </div>
           </div>
 
           {loading ? (
@@ -496,6 +579,15 @@ function BlogsAdmin() {
                   Split View
                 </button>
               </div>
+
+              <button
+                onClick={() => mdxFileInputRef.current?.click()}
+                className="border border-zinc-850 hover:border-zinc-700 bg-zinc-900/60 hover:bg-zinc-900 text-zinc-300 hover:text-zinc-100 text-xs font-semibold rounded-xl py-2 px-3 flex items-center gap-1.5 cursor-pointer transition-all"
+                title="Upload .mdx or .md file to automatically populate editor and settings"
+              >
+                <FileUp className="size-3.5 text-primary" />
+                Import .mdx
+              </button>
 
               <button
                 onClick={handleSubmit}

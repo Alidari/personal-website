@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import { MDXRemote } from "next-mdx-remote/rsc";
+import remarkGfm from "remark-gfm";
 import { formatDate } from "@/lib/utils";
 import { DATA } from "@/data/resume";
 import type { Metadata } from "next";
@@ -17,6 +18,7 @@ import {
   BookOpen
 } from "lucide-react";
 import ReadingProgress from "@/components/reading-progress";
+import BlogTableOfContents from "@/components/blog-table-of-contents";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export async function generateStaticParams() {
@@ -140,8 +142,9 @@ export default async function Blog({
   }).replace(/</g, "\\u003c");
 
   return (
-    <section id="blog" className="max-w-3xl mx-auto w-full select-none">
+    <section id="blog" className="max-w-4xl mx-auto w-full select-text relative">
       <ReadingProgress />
+      <BlogTableOfContents />
       
       <script
         type="application/ld+json"
@@ -187,7 +190,7 @@ export default async function Blog({
 
       {/* Hero Title & Sub-header */}
       <div className="flex flex-col gap-4">
-        <h1 className="title font-bold text-3xl sm:text-4xl tracking-tighter leading-tight text-foreground">
+        <h1 className="title font-bold text-3xl sm:text-4xl md:text-5xl tracking-tighter leading-tight text-foreground">
           {post.title}
         </h1>
         
@@ -230,8 +233,16 @@ export default async function Blog({
       )}
 
       {/* MDX Content prose */}
-      <article className="prose max-w-full text-pretty font-sans leading-relaxed text-muted-foreground dark:prose-invert mt-6">
-        <MDXRemote source={post.content} components={mdxComponents} />
+      <article className="prose prose-zinc dark:prose-invert max-w-none text-pretty font-sans leading-relaxed text-muted-foreground mt-8 text-[15px] sm:text-base">
+        <MDXRemote 
+          source={post.content} 
+          components={mdxComponents} 
+          options={{
+            mdxOptions: {
+              remarkPlugins: [remarkGfm],
+            },
+          }}
+        />
       </article>
 
       {/* Post Tags */}

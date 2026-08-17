@@ -27,7 +27,7 @@ export default async function BlogPage() {
   });
 
   return (
-    <section id="blog" className="py-6 max-w-4xl mx-auto w-full select-none">
+    <section id="blog" className="py-6 max-w-5xl mx-auto w-full select-none">
       <BlogListing initialPosts={posts} />
     </section>
   );

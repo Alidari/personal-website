@@ -33,7 +33,7 @@ export default function PortfolioLayout({
           }}
         />
       </div>
-      <div className="relative z-10 max-w-2xl mx-auto py-12 pb-24 sm:py-24 px-6">
+      <div className="relative z-10 max-w-5xl mx-auto py-12 pb-24 sm:py-24 px-4 sm:px-6 lg:px-8">
         {children}
       </div>
       <Navbar />

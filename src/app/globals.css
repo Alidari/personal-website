@@ -146,35 +146,35 @@
   }
 
   .prose h1 {
-    @apply text-2xl! font-semibold! tracking-tight! leading-tight!;
+    @apply text-2xl! sm:text-3xl! font-bold! tracking-tight! leading-tight! text-foreground! mt-8! mb-4!;
   }
 
   .prose h2 {
-    @apply text-xl! font-semibold! tracking-tight! leading-tight!;
+    @apply text-xl! sm:text-2xl! font-bold! tracking-tight! leading-tight! text-foreground! mt-10! mb-4! pt-4! border-t! border-border/40!;
   }
 
   .prose h3 {
-    @apply text-lg! font-semibold! tracking-tight! leading-tight!;
+    @apply text-lg! sm:text-xl! font-semibold! tracking-tight! leading-snug! text-foreground! mt-6! mb-3!;
   }
 
   .prose h4 {
-    @apply text-base! font-medium! tracking-tight! leading-tight!;
+    @apply text-base! font-medium! tracking-tight! leading-tight! text-foreground!;
   }
 
   .prose h5 {
-    @apply text-base! font-medium! tracking-tight! leading-tight!;
+    @apply text-base! font-medium! tracking-tight! leading-tight! text-foreground!;
   }
 
   .prose h6 {
-    @apply text-base! font-medium! tracking-tight! leading-tight!;
+    @apply text-base! font-medium! tracking-tight! leading-tight! text-foreground!;
   }
 
   .prose a {
-    @apply text-primary underline underline-offset-4;
+    @apply text-primary underline underline-offset-4 font-medium transition-colors hover:text-primary/80;
   }
 
   .prose blockquote {
-    @apply border-l-4 border-amber-500! pl-4 italic bg-muted/50 p-4 rounded-md rounded-l-none;
+    @apply border-l-4 border-primary/60! pl-4 italic bg-muted/40 p-4 rounded-r-xl;
   }
 
   .prose blockquote p {
@@ -202,31 +202,34 @@
   }
 
   .prose :where(table):not(:where([class~="not-prose"]) *) {
-    @apply w-full min-w-full;
-    border-collapse: separate;
-    border-spacing: 0;
+    @apply w-full min-w-full text-sm;
+    border-collapse: collapse;
   }
 
-  .prose :where(th):not(:where([class~="not-prose"] *)),
-  .prose :where(td):not(:where([class~="not-prose"] *)) {
-    @apply px-6 py-4 align-middle m-0 whitespace-nowrap;
+  .prose :where(thead th:first-child):not(:where([class~="not-prose"] *)),
+  .prose :where(tbody td:first-child):not(:where([class~="not-prose"] *)),
+  .prose :where(tfoot td:first-child):not(:where([class~="not-prose"] *)) {
+    padding-left: 1.5rem !important;
+    padding-inline-start: 1.5rem !important;
   }
 
-  .prose tr{
-    @apply hover:bg-accent/50! transition-colors! cursor-pointer! h-10!;
+  .prose :where(thead th:last-child):not(:where([class~="not-prose"] *)),
+  .prose :where(tbody td:last-child):not(:where([class~="not-prose"] *)),
+  .prose :where(tfoot td:last-child):not(:where([class~="not-prose"] *)) {
+    padding-right: 1.5rem !important;
+    padding-inline-end: 1.5rem !important;
+  }
+
+  .prose tr {
+    @apply hover:bg-muted/30 transition-colors;
   }
 
   .prose :where(th):not(:where([class~="not-prose"] *)) {
-    @apply text-left font-semibold text-foreground border-b border-border m-0! bg-muted/50 p-3! py-2!;
+    @apply text-left font-semibold text-foreground border-b border-border bg-muted/60 px-6! py-3.5! text-xs uppercase tracking-wider font-mono;
   }
 
   .prose :where(td):not(:where([class~="not-prose"] *)) {
-    @apply text-muted-foreground border-b border-border text-sm! p-2!;
-  }
-
-  .prose :where(th:not(:last-child)):not(:where([class~="not-prose"] *)),
-  .prose :where(td:not(:last-child)):not(:where([class~="not-prose"] *)) {
-    @apply border-r border-border;
+    @apply text-muted-foreground border-b border-border/40 px-6! py-3.5! align-middle leading-relaxed text-sm;
   }
 
   .prose :where(tbody tr:last-child td):not(:where([class~="not-prose"] *)) {

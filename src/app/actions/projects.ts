@@ -5,6 +5,7 @@ import { verifySession } from "@/lib/auth";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { notifyAdminEvent } from "@/lib/notify";
 
 const projectSchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -71,6 +72,7 @@ export async function createProject(rawData: z.infer<typeof projectSchema>) {
     });
 
     revalidatePath("/");
+    await notifyAdminEvent("Proje oluşturuldu", newProject.title);
     return { success: true, data: newProject };
   } catch (error: any) {
     console.error("Failed to create project:", error);
@@ -99,6 +101,7 @@ export async function updateProject(id: string, rawData: z.infer<typeof projectS
     });
 
     revalidatePath("/");
+    await notifyAdminEvent("Proje güncellendi", updatedProject.title);
     return { success: true, data: updatedProject };
   } catch (error: any) {
     console.error("Failed to update project:", error);
@@ -114,6 +117,7 @@ export async function deleteProject(id: string) {
     });
 
     revalidatePath("/");
+    await notifyAdminEvent("Proje silindi", `id: ${id}`);
     return { success: true };
   } catch (error: any) {
     console.error("Failed to delete project:", error);

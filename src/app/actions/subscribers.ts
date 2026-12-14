@@ -5,6 +5,7 @@ import { verifySession } from "@/lib/auth";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { notifyAdminEvent } from "@/lib/notify";
 
 const emailSchema = z.string().email("Invalid email address");
 
@@ -61,6 +62,7 @@ export async function deleteSubscriber(id: string) {
     await prisma.subscriber.delete({
       where: { id },
     });
+    await notifyAdminEvent("Abone silindi", `id: ${id}`);
     return { success: true };
   } catch (error: any) {
     console.error("Failed to delete subscriber:", error);

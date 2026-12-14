@@ -5,6 +5,7 @@ import { verifySession } from "@/lib/auth";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { notifyAdminEvent } from "@/lib/notify";
 
 const skillSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -51,6 +52,7 @@ export async function createSkill(rawData: z.infer<typeof skillSchema>) {
     });
 
     revalidatePath("/");
+    await notifyAdminEvent("Yetenek oluşturuldu", newSkill.name);
     return { success: true, data: newSkill };
   } catch (error: any) {
     console.error("Failed to create skill:", error);
@@ -75,6 +77,7 @@ export async function updateSkill(id: string, rawData: z.infer<typeof skillSchem
     });
 
     revalidatePath("/");
+    await notifyAdminEvent("Yetenek güncellendi", updatedSkill.name);
     return { success: true, data: updatedSkill };
   } catch (error: any) {
     console.error("Failed to update skill:", error);
@@ -90,6 +93,7 @@ export async function deleteSkill(id: string) {
     });
 
     revalidatePath("/");
+    await notifyAdminEvent("Yetenek silindi", `id: ${id}`);
     return { success: true };
   } catch (error: any) {
     console.error("Failed to delete skill:", error);

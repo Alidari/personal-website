@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { verifyPassword, signSession } from "@/lib/auth";
 import { cookies, headers } from "next/headers";
 import { z } from "zod";
+import { notifyAdminEvent } from "@/lib/notify";
 
 // Simple in-memory brute-force protection (single container deployment)
 const MAX_FAILED_ATTEMPTS = 5;
@@ -81,11 +82,15 @@ export async function loginAction(rawData: z.infer<typeof loginSchema>) {
 
     if (!isValid || !user) {
       recordFailure(client.ip);
+      if (isLockedOut(client.ip)) {
+        await notifyAdminEvent("⚠️ Admin girişi kilitlendi", `${MAX_FAILED_ATTEMPTS} başarısız deneme, kullanıcı adı: ${data.username}`);
+      }
       console.warn(`[AUTH] Failed login ip=${client.ip} country=${client.country} user=${data.username} ua="${client.userAgent}"`);
       return { success: false, error: "Invalid username or password." };
     }
 
     failedAttempts.delete(client.ip);
+    await notifyAdminEvent("Admin paneline giriş yapıldı", `Kullanıcı: ${user.username}`);
     console.log(`[AUTH] Successful login ip=${client.ip} country=${client.country} user=${user.username} ua="${client.userAgent}"`);
 
     // Generate secure session JWT token

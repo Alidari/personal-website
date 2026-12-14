@@ -5,6 +5,7 @@ import { verifySession } from "@/lib/auth";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { notifyAdminEvent } from "@/lib/notify";
 
 const experienceSchema = z.object({
   role: z.string().min(1, "Role is required"),
@@ -57,6 +58,7 @@ export async function createExperience(rawData: z.infer<typeof experienceSchema>
     });
 
     revalidatePath("/");
+    await notifyAdminEvent("Deneyim oluşturuldu", `${newExp.role} @ ${newExp.company}`);
     return { success: true, data: newExp };
   } catch (error: any) {
     console.error("Failed to create experience:", error);
@@ -84,6 +86,7 @@ export async function updateExperience(id: string, rawData: z.infer<typeof exper
     });
 
     revalidatePath("/");
+    await notifyAdminEvent("Deneyim güncellendi", `${updatedExp.role} @ ${updatedExp.company}`);
     return { success: true, data: updatedExp };
   } catch (error: any) {
     console.error("Failed to update experience:", error);
@@ -99,6 +102,7 @@ export async function deleteExperience(id: string) {
     });
 
     revalidatePath("/");
+    await notifyAdminEvent("Deneyim silindi", `id: ${id}`);
     return { success: true };
   } catch (error: any) {
     console.error("Failed to delete experience:", error);

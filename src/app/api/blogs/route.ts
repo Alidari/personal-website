@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { verifySession } from "@/lib/auth";
 import { z } from "zod";
+import { notifyAdminEvent } from "@/lib/notify";
 
 const blogPayloadSchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -186,6 +187,11 @@ export async function POST(req: NextRequest) {
       action = "created";
     }
 
+    await notifyAdminEvent(
+      action === "created" ? "Blog oluşturuldu (API)" : "Blog güncellendi (API)",
+      `${result.title} → /blog/${result.slug} [${result.status}]`
+    );
+
     // Revalidate Next.js cache for immediate update in production
     revalidatePath("/blog");
     revalidatePath(`/blog/${data.slug}`);
@@ -255,6 +261,7 @@ export async function DELETE(req: NextRequest) {
     await prisma.blog.delete({
       where: { slug },
     });
+    await notifyAdminEvent("Blog silindi (API)", `${existing.title} (/blog/${slug})`);
 
     revalidatePath("/blog");
     revalidatePath(`/blog/${slug}`);

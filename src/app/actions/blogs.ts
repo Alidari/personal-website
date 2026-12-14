@@ -5,6 +5,7 @@ import { verifySession } from "@/lib/auth";
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { notifyAdminEvent } from "@/lib/notify";
 
 const blogSchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -93,6 +94,7 @@ export async function createBlog(rawData: z.infer<typeof blogSchema>) {
     revalidatePath(`/blog/${data.slug}`);
     revalidatePath("/");
 
+    await notifyAdminEvent("Blog oluşturuldu", `${newBlog.title} → /blog/${newBlog.slug} [${newBlog.status}]`);
     return { success: true, data: newBlog };
   } catch (error: any) {
     console.error("Failed to create blog:", error);
@@ -142,6 +144,7 @@ export async function updateBlog(id: string, rawData: z.infer<typeof blogSchema>
     revalidatePath(`/blog/${currentBlog.slug}`);
     revalidatePath("/");
 
+    await notifyAdminEvent("Blog güncellendi", `${updatedBlog.title} → /blog/${updatedBlog.slug} [${updatedBlog.status}]`);
     return { success: true, data: updatedBlog };
   } catch (error: any) {
     console.error("Failed to update blog:", error);
@@ -163,6 +166,7 @@ export async function deleteBlog(id: string) {
     revalidatePath(`/blog/${blog.slug}`);
     revalidatePath("/");
 
+    await notifyAdminEvent("Blog silindi", `${blog.title} (/blog/${blog.slug})`);
     return { success: true };
   } catch (error: any) {
     console.error("Failed to delete blog:", error);

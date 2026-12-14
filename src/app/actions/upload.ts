@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import * as fs from "fs";
 import * as path from "path";
 import { webcrypto } from "crypto";
+import { notifyAdminEvent } from "@/lib/notify";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB limit
 const ALLOWED_EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp", ".gif"];
@@ -81,6 +82,7 @@ export async function uploadImage(formData: FormData): Promise<{ success: boolea
     const relativeUrl = `/uploads/${safeFilename}`;
     console.log(`✅ Secure local image uploaded to: ${relativeUrl}`);
 
+    await notifyAdminEvent("Görsel yüklendi", `${relativeUrl} (${file.name}, ${Math.round(file.size / 1024)} KB)`);
     return { success: true, url: relativeUrl };
   } catch (error: any) {
     console.error("Local file upload handler error:", error);

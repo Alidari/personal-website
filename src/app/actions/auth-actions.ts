@@ -2,8 +2,46 @@
 
 import { prisma } from "@/lib/db";
 import { verifyPassword, signSession } from "@/lib/auth";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { z } from "zod";
+
+// Simple in-memory brute-force protection (single container deployment)
+const MAX_FAILED_ATTEMPTS = 5;
+const LOCKOUT_WINDOW_MS = 15 * 60 * 1000;
+const failedAttempts = new Map<string, { count: number; firstAt: number }>();
+
+function isLockedOut(ip: string): boolean {
+  const entry = failedAttempts.get(ip);
+  if (!entry) return false;
+  if (Date.now() - entry.firstAt > LOCKOUT_WINDOW_MS) {
+    failedAttempts.delete(ip);
+    return false;
+  }
+  return entry.count >= MAX_FAILED_ATTEMPTS;
+}
+
+function recordFailure(ip: string) {
+  const entry = failedAttempts.get(ip);
+  if (!entry || Date.now() - entry.firstAt > LOCKOUT_WINDOW_MS) {
+    failedAttempts.set(ip, { count: 1, firstAt: Date.now() });
+  } else {
+    entry.count++;
+  }
+}
+
+async function getClientInfo() {
+  const h = await headers();
+  const ip =
+    h.get("cf-connecting-ip") ||
+    h.get("x-forwarded-for")?.split(",")[0].trim() ||
+    h.get("x-real-ip") ||
+    "unknown";
+  return {
+    ip,
+    country: h.get("cf-ipcountry") || "-",
+    userAgent: h.get("user-agent") || "-",
+  };
+}
 
 const loginSchema = z.object({
   username: z.string().min(1, "Username is required"),
@@ -13,6 +51,12 @@ const loginSchema = z.object({
 export async function loginAction(rawData: z.infer<typeof loginSchema>) {
   try {
     const data = loginSchema.parse(rawData);
+    const client = await getClientInfo();
+
+    if (isLockedOut(client.ip)) {
+      console.warn(`[AUTH] Locked out login attempt ip=${client.ip} country=${client.country} user=${data.username} ua="${client.userAgent}"`);
+      return { success: false, error: "Too many failed attempts. Try again in 15 minutes." };
+    }
 
     // Constant-time execution window (protection against timing attacks)
     const startTime = Date.now();
@@ -36,8 +80,13 @@ export async function loginAction(rawData: z.infer<typeof loginSchema>) {
     }
 
     if (!isValid || !user) {
+      recordFailure(client.ip);
+      console.warn(`[AUTH] Failed login ip=${client.ip} country=${client.country} user=${data.username} ua="${client.userAgent}"`);
       return { success: false, error: "Invalid username or password." };
     }
+
+    failedAttempts.delete(client.ip);
+    console.log(`[AUTH] Successful login ip=${client.ip} country=${client.country} user=${user.username} ua="${client.userAgent}"`);
 
     // Generate secure session JWT token
     const token = await signSession({

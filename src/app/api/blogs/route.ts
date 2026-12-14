@@ -69,11 +69,15 @@ export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const status = searchParams.get("status");
-    const limit = parseInt(searchParams.get("limit") || "50", 10);
+    const parsedLimit = parseInt(searchParams.get("limit") || "50", 10);
+    const limit = Number.isNaN(parsedLimit) ? 50 : Math.min(Math.max(parsedLimit, 1), 100);
 
     const where: any = {};
-    if (status) {
-      where.status = status;
+    if (await isAuthorized(req)) {
+      if (status) where.status = status;
+    } else {
+      // Drafts are only visible to authorized callers
+      where.status = "Published";
     }
 
     const blogs = await prisma.blog.findMany({

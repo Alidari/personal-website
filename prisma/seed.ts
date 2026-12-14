@@ -40,6 +40,24 @@ async function hashPassword(password: string): Promise<string> {
   return `${saltHexStr}:${hashHex}`;
 }
 
+async function verifyPassword(password: string, storedHash: string): Promise<boolean> {
+  const [saltHex, hashHex] = storedHash.split(":");
+  if (!saltHex || !hashHex) return false;
+  const key = await webcrypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(password),
+    { name: "PBKDF2" },
+    false,
+    ["deriveBits"]
+  );
+  const derived = await webcrypto.subtle.deriveBits(
+    { name: "PBKDF2", salt: Buffer.from(saltHex, "hex"), iterations: 100000, hash: "SHA-256" },
+    key,
+    256
+  );
+  return Buffer.from(derived).toString("hex") === hashHex;
+}
+
 // Simple Markdown frontmatter parser
 interface ParsedPost {
   title: string;
@@ -90,14 +108,30 @@ function parseMDXFile(filePath: string): ParsedPost {
 }
 
 async function main() {
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  if (!adminPassword || adminPassword.length < 12) {
+    throw new Error("ADMIN_PASSWORD environment variable is required and must be at least 12 characters.");
+  }
+
+  let existingAdmin: { id: string; passwordHash: string } | null = null;
   try {
-    const existingAdmin = await prisma.adminUser.findFirst();
-    if (existingAdmin) {
-      // Exit silently to prevent seed log spam on subsequent builds
-      return;
-    }
+    existingAdmin = await prisma.adminUser.findFirst();
   } catch (e) {
     // Table might not exist yet during the first migration, proceed with seeding
+  }
+
+  if (existingAdmin) {
+    // Keep the admin password in sync with ADMIN_PASSWORD on every build,
+    // so rotating the env var actually rotates the password.
+    const stillValid = await verifyPassword(adminPassword, existingAdmin.passwordHash);
+    if (!stillValid) {
+      await prisma.adminUser.update({
+        where: { id: existingAdmin.id },
+        data: { passwordHash: await hashPassword(adminPassword) },
+      });
+      console.log("🔐 Admin password updated from ADMIN_PASSWORD.");
+    }
+    return;
   }
 
   console.log("🌱 First-time setup: Seeding database...");
@@ -110,16 +144,15 @@ async function main() {
   await prisma.blog.deleteMany({});
 
   // 2. Create Admin User
-  const defaultPassword = process.env.ADMIN_PASSWORD || "admin12345";
-  const passwordHash = await hashPassword(defaultPassword);
-  
+  const passwordHash = await hashPassword(adminPassword);
+
   await prisma.adminUser.create({
     data: {
       username: "admin",
       passwordHash: passwordHash,
     },
   });
-  console.log("✅ Admin user created. Username: admin, Password: " + (process.env.ADMIN_PASSWORD ? "********" : defaultPassword));
+  console.log("✅ Admin user created. Username: admin (password from ADMIN_PASSWORD).");
 
   // 3. Seed Skills
   const skillsData = [

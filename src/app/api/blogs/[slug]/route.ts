@@ -1,5 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { cookies } from "next/headers";
+import { verifySession } from "@/lib/auth";
+
+async function hasAdminSession(): Promise<boolean> {
+  const token = (await cookies()).get("admin-session")?.value;
+  return token ? (await verifySession(token)) !== null : false;
+}
 
 export async function GET(
   req: NextRequest,
@@ -11,7 +18,7 @@ export async function GET(
       where: { slug },
     });
 
-    if (!blog) {
+    if (!blog || (blog.status !== "Published" && !(await hasAdminSession()))) {
       return NextResponse.json(
         { success: false, error: `Blog with slug '${slug}' not found` },
         { status: 404 }

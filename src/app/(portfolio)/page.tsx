@@ -20,8 +20,30 @@ import {
 import { Highlighter } from "@/components/ui/highlighter";
 import { prisma } from "@/lib/db";
 import { IconMapper, getIconColor } from "@/components/icon-mapper";
+import type { Metadata } from "next";
 
 const BLUR_FADE_DELAY = 0.04;
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
+
+// Structured data so search engines understand who this site is about
+const personJsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: DATA.name,
+  url: DATA.url,
+  image: `${DATA.url}${DATA.avatarUrl}`,
+  jobTitle: "Full-Stack Software Developer",
+  worksFor: { "@type": "Organization", name: DATA.work[0]?.company },
+  alumniOf: DATA.education.map((e) => ({ "@type": "CollegeOrUniversity", name: e.school })),
+  address: { "@type": "PostalAddress", addressLocality: "Alanya", addressCountry: "TR" },
+  email: `mailto:${DATA.contact.email}`,
+  sameAs: Object.values(DATA.contact.social)
+    .map((s) => s.url)
+    .filter((u) => u.startsWith("https://")),
+}).replace(/</g, "\\u003c");
 
 export default async function Page() {
   // Fetch experiences
@@ -68,6 +90,10 @@ export default async function Page() {
 
   return (
     <main className="min-h-dvh flex flex-col gap-14 relative max-w-2xl mx-auto w-full">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: personJsonLd }}
+      />
       <section id="hero">
         <div className="mx-auto w-full max-w-2xl space-y-8">
           <div className="gap-2 gap-y-6 flex flex-col md:flex-row justify-between">

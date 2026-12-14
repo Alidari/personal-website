@@ -21,6 +21,17 @@ import ReadingProgress from "@/components/reading-progress";
 import BlogTableOfContents from "@/components/blog-table-of-contents";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
+// Cover images can be absolute (e.g. Unsplash) or site-relative (/uploads/...)
+function toAbsoluteUrl(src: string): string {
+  if (/^https?:\/\//i.test(src)) return src;
+  return `${DATA.url}${src.startsWith("/") ? "" : "/"}${src}`;
+}
+
+// Posts are mostly English; detect Turkish ones so lang/locale are correct
+function isTurkish(text: string): boolean {
+  return /[çğıöşüÇĞİÖŞÜ]/.test(text);
+}
+
 export async function generateStaticParams() {
   const posts = await prisma.blog.findMany({
     where: { status: "Published" },
@@ -39,8 +50,8 @@ export async function generateMetadata({
   }>;
 }): Promise<Metadata | undefined> {
   const { slug } = await params;
-  const post = await prisma.blog.findUnique({
-    where: { slug },
+  const post = await prisma.blog.findFirst({
+    where: { slug, status: "Published" },
   });
 
   if (!post) {
@@ -55,31 +66,29 @@ export async function generateMetadata({
   } = post;
 
   const publishedTime = publishedAt ? publishedAt.toISOString() : undefined;
+  const imageUrl = image ? toAbsoluteUrl(image) : `${DATA.url}/images/site_main_cover.jpg`;
+  const url = `${DATA.url}/blog/${slug}`;
 
   return {
     title,
     description,
+    alternates: { canonical: url },
     openGraph: {
       title,
       description,
       type: "article",
       publishedTime,
-      url: `${DATA.url}/blog/${slug}`,
-      ...(image && {
-        images: [
-          {
-            url: `${DATA.url}${image}`,
-          },
-        ],
-      }),
+      modifiedTime: post.updatedAt.toISOString(),
+      authors: [DATA.name],
+      url,
+      locale: isTurkish(`${title} ${description}`) ? "tr_TR" : "en_US",
+      images: [{ url: imageUrl }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      ...(image && {
-        images: [`${DATA.url}${image}`],
-      }),
+      images: [imageUrl],
     },
   };
 }
@@ -108,14 +117,12 @@ export default async function Blog({
     (p: any) => p.slug === slug
   );
 
-  let post = currentIndex !== -1 ? sortedPosts[currentIndex] : null;
-  if (!post) {
-    post = await prisma.blog.findUnique({ where: { slug } });
-  }
-
+  // Only published posts are publicly viewable; drafts return 404
+  const post = currentIndex !== -1 ? sortedPosts[currentIndex] : null;
   if (!post) {
     notFound();
   }
+  const lang = isTurkish(`${post.title} ${post.summary}`) ? "tr" : "en";
 
   const previousPost = currentIndex > 0 ? sortedPosts[currentIndex - 1] : null;
   const nextPost = currentIndex < sortedPosts.length - 1 ? sortedPosts[currentIndex + 1] : null;
@@ -129,20 +136,22 @@ export default async function Blog({
     "@type": "BlogPosting",
     headline: post.title,
     datePublished: post.publishedAt,
-    dateModified: post.publishedAt,
+    dateModified: post.updatedAt,
     description: post.summary,
+    inLanguage: lang,
     image: post.coverImage
-      ? `${DATA.url}${post.coverImage}`
-      : `${DATA.url}/blog/${slug}/opengraph-image`,
+      ? toAbsoluteUrl(post.coverImage)
+      : `${DATA.url}/images/site_main_cover.jpg`,
     url: `${DATA.url}/blog/${slug}`,
     author: {
       "@type": "Person",
       name: DATA.name,
+      url: DATA.url,
     },
   }).replace(/</g, "\\u003c");
 
   return (
-    <section id="blog" className="max-w-4xl mx-auto w-full select-text relative">
+    <section id="blog" lang={lang} className="max-w-4xl mx-auto w-full select-text relative">
       <ReadingProgress />
       <BlogTableOfContents />
       

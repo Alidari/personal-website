@@ -29,7 +29,7 @@ export default function ProjectsSection({ projects: dbProjects }: ProjectsSectio
           ...(p.githubUrl ? [{ type: "Source", href: p.githubUrl, icon: null }] : []),
           ...(p.liveUrl ? [{ type: "Website", href: p.liveUrl, icon: null }] : [])
         ],
-        href: p.liveUrl || p.githubUrl || "#"
+        href: p.liveUrl || p.githubUrl || ""
       }))
     : DATA.projects;
 

@@ -124,7 +124,7 @@ export const DATA = {
   education: [
     {
       school: "Bursa Technical University",
-      href: "#",
+      href: "https://www.btu.edu.tr",
       degree: "Bachelor of Science in Computer Science (GPA: 3.76 / 4.00) - Graduated 4th in Department",
       logoUrl: "/images/btu_logo.png",
       start: "2021",

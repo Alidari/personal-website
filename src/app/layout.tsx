@@ -24,7 +24,7 @@ const geistMono = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(DATA.url),
   title: {
-    default: DATA.name,
+    default: `${DATA.name} — Full-Stack Developer & AI Engineer`,
     template: `%s | ${DATA.name}`,
   },
   description: DATA.description,
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/images/site_main_cover.png",
+        url: "/images/site_main_cover.jpg",
         width: 1200,
         height: 630,
         alt: DATA.name,
@@ -58,11 +58,7 @@ export const metadata: Metadata = {
   twitter: {
     title: `${DATA.name}`,
     card: "summary_large_image",
-    images: ["/images/site_main_cover.png"],
-  },
-  verification: {
-    google: "",
-    yandex: "",
+    images: ["/images/site_main_cover.jpg"],
   },
 };
 
